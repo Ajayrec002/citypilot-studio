@@ -20,7 +20,7 @@ python -m playwright install chromium
 python tests/browser.py
 ```
 
-The test opens the bundled page in Chromium, uses software WebGL and supplies a mock serial port. It checks the tour, camera, pause, keyboard altitude, a checkpoint, split serial packets, calibration, stale input, disconnect and CSV download. You can point `CHROMIUM_PATH` at an existing Chromium executable.
+The test opens the bundled page in Chromium, uses software WebGL and supplies a mock serial port. It checks the tour, mouse orbit, pan, zoom, follow, recentering, camera presets, pause, keyboard altitude, a checkpoint, split serial packets, calibration, stale input, disconnect and CSV download. You can point `CHROMIUM_PATH` at an existing Chromium executable.
 
 ## Ideas for a first contribution
 

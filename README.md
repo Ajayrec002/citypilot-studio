@@ -23,6 +23,20 @@
 
 Prefer a guided look? Choose **Cinematic tour** and switch between golden hour, daylight and blue hour. Use **Eco** under Rendering studio on slower laptops.
 
+## Choose your view
+
+Drag directly on the city to look around. The camera works while paused and during keyboard, touch or IMU flight. Try pressing **P** over the park, dragging to a side view and scrolling out to frame the skyline. Press **P** again to continue flying.
+
+| Gesture | Camera action |
+| --- | --- |
+| Left-drag or drag one finger | Orbit horizontally and tilt up or down |
+| Mouse wheel or pinch | Zoom in or out |
+| Right-drag, Shift + left-drag or two-finger drag | Pan across the city and stay at that location |
+| Double-click, **F** or **Recenter** | Return to chase view without changing the flight or clearing progress |
+| **V** or **Camera** | Switch between the three original camera presets |
+
+**Custom · Follow** keeps your chosen angle and distance as the drone moves. **Custom · City** holds the view over a location after you pan or adjust the city orbit. If you lose sight of the drone, press **F**.
+
 ## Turn the board into a controller
 
 [![An ESP32 connected to the breadboard-mounted MPU-6050 beside the laptop running CityPilot](docs/images/controller.jpg)](docs/hardware.md)
@@ -45,7 +59,7 @@ npm test
 npm run build
 ```
 
-Edit [the scene and controls](src/main.js), [telemetry functions](src/telemetry.js) or [the interface](src/index.template.html), then rebuild the standalone HTML. The [browser test](tests/browser.py) exercises a simulated serial port. See [the contributor guide](CONTRIBUTING.md) for test commands.
+Edit [the scene and controls](src/main.js), [camera controls](src/camera.js), [telemetry functions](src/telemetry.js) or [the interface](src/index.template.html), then rebuild the standalone HTML. The [browser test](tests/browser.py) exercises a simulated serial port. See [the contributor guide](CONTRIBUTING.md) for test commands.
 
 ## Scope and credits
 

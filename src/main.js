@@ -1,3 +1,4 @@
+import { createCameraRig } from "./camera.js";
 import { parseTelemetry, relativeRoll, tiltInput, freshSample } from "./telemetry.js";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
@@ -925,7 +926,6 @@ let p = new T.Vector3(22.5, 16, 22.5),
   logs = [],
   clock = 0,
   mode = "tour",
-  camMode = 0,
   paused = false,
   mission = false,
   port = null,
@@ -942,9 +942,9 @@ let p = new T.Vector3(22.5, 16, 22.5),
 let keys = new Set(),
   quality = "high",
   tourTime = 0;
-const camTarget = new T.Vector3(20, 15, 20),
-  desired = new T.Vector3(),
-  mapCtx = $("map").getContext("2d");
+camera.position.set(34, 23, 33);
+const views = createCameraRig(camera, $("city"), $("viewName"));
+const mapCtx = $("map").getContext("2d");
 const route = [
   new T.Vector3(22.5, 16, 22.5),
   new T.Vector3(1, 32, 45),
@@ -1038,10 +1038,6 @@ function reset() {
   paused = false;
   $("pause").textContent = "Pause";
   msg("Simulation reset");
-}
-function cameraSwitch() {
-  camMode = (camMode + 1) % 3;
-  $("viewName").textContent = ["CHASE VIEW", "CITY ORBIT", "TOP VIEW"][camMode];
 }
 function parseLine(line) {
   const reading = parseTelemetry(line);
@@ -1140,7 +1136,9 @@ $("tour").onclick = setTour;
 $("manual").onclick = manual;
 $("mission").onclick = missionStart;
 $("reset").onclick = reset;
-$("camera").onclick = cameraSwitch;
+$("camera").onclick = views.next;
+$("recenter").onclick = views.recenter;
+$("city").addEventListener("dblclick", views.recenter);
 $("pause").onclick = () => {
   paused = !paused;
   $("pause").textContent = paused ? "Resume" : "Pause";
@@ -1199,7 +1197,8 @@ document.addEventListener("keydown", (e) => {
     if (mode === "tour") manual();
     keys.add(k);
   }
-  if (!e.repeat && k === "v") cameraSwitch();
+  if (!e.repeat && k === "v") views.next();
+  if (!e.repeat && k === "f" && !e.ctrlKey && !e.metaKey && !e.altKey) views.recenter();
   if (!e.repeat && k === "p") $("pause").click();
 });
 document.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
@@ -1376,22 +1375,6 @@ function update(dt, now) {
       ]);
   }
 }
-function updateCamera(dt, now) {
-  if (camMode === 0) {
-    let heading = mode === "tour" ? tourTime * Math.PI * 2 + 0.55 : 0.72;
-    desired.set(p.x + Math.cos(heading) * 10.5, p.y + 5.0, p.z + Math.sin(heading) * 10.5);
-    camTarget.lerp(p.clone().add(new T.Vector3(0, 0.4, 0)), 1 - Math.exp(-4 * dt));
-  } else if (camMode === 1) {
-    let a = now * 0.00012;
-    desired.set(Math.cos(a) * 190, 124, Math.sin(a) * 190);
-    camTarget.lerp(new T.Vector3(0, 10, 0), 1 - Math.exp(-2 * dt));
-  } else {
-    desired.set(p.x + 0.1, 135, p.z + 1);
-    camTarget.lerp(new T.Vector3(p.x, 0, p.z), 1 - Math.exp(-3 * dt));
-  }
-  camera.position.lerp(desired, 1 - Math.exp(-4 * dt));
-  camera.lookAt(camTarget);
-}
 const scale = 200 / 370,
   mp = (x, z) => [100 + x * scale, 100 + z * scale];
 function mapDraw() {
@@ -1452,14 +1435,14 @@ function mapDraw() {
 let last = performance.now(),
   hud = 0,
   frame = 0;
-camera.position.set(34, 23, 33);
 drone.position.copy(p);
 function tick(now) {
   let realDt = Math.max(0.001, (now - last) / 1000 || 0.016);
   let dt = Math.min(0.05, realDt);
   last = now;
   update(dt, now);
-  updateCamera(dt, now);
+  const heading = mode === "tour" ? tourTime * Math.PI * 2 + 0.55 : 0.72;
+  views.update(dt, now, p, heading);
   rings.forEach((r, i) => {
     r.material.color.set(sites[i].done ? 0x6deacb : 0xffca83);
     r.visible = mission;
@@ -1497,6 +1480,7 @@ window.CityPilot = {
   getState: () => ({
     mode,
     position: p.toArray(),
+    camera: views.getState(),
     samples,
     roll: rawRoll,
     pitch: rawPitch,
