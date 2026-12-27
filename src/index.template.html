@@ -96,10 +96,16 @@
         grid-template-columns: minmax(0, 1fr) 310px;
         min-height: calc(100vh - 75px);
       }
+      /* Reserve space for every row of flight buttons before sizing the city. */
+      body:not(.cinematic) .flight-panel {
+        display: grid;
+        grid-template-rows: minmax(300px, 1fr) auto auto;
+        height: calc(100vh - 75px);
+        height: calc(100dvh - 75px);
+      }
       #stage {
         position: relative;
-        min-height: 550px;
-        height: calc(100vh - 192px);
+        min-height: 0;
         overflow: hidden;
         background: #253944;
       }
@@ -119,64 +125,7 @@
       #notice {
         pointer-events: none;
       }
-      #recenter {
-        pointer-events: auto;
-        background: #091824df;
-        border: 1px solid #b0e8e36b;
-        border-radius: 7px;
-        color: #f3fffd;
-        padding: 6px 10px;
-        margin-top: 8px;
-        font-size: 12px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      #recenter:hover,
-      #recenter:focus-visible {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
-      #recenter svg {
-        color: var(--accent);
-      }
-      #cameraHelp {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 5px 18px;
-        font-size: 12px;
-        color: #b7cdd9;
-        padding: 8px 12px;
-        background: #0c1824;
-        border-top: 1px solid var(--line);
-      }
-      #cameraHelp b {
-        color: var(--accent);
-        font-weight: 600;
-      }
-      body.cinematic #cameraHelp,
-      #cameraHelp .touchHint {
-        display: none;
-      }
-      @media (pointer: coarse) {
-        #cameraHelp .mouseHint,
-        #recenter .shortcut {
-          display: none;
-        }
-        #cameraHelp .touchHint {
-          display: inline;
-        }
-      }
       @media (max-width: 520px) {
-        #recenter {
-          font-size: 11px;
-          padding: 5px 7px;
-        }
-        #cameraHelp {
-          gap: 4px 12px;
-          font-size: 11px;
-        }
         .heading {
           max-width: 57%;
         }
@@ -430,9 +379,9 @@
         .card {
           margin: 0;
         }
-        #stage {
-          height: 63vh;
-          min-height: 340px;
+        body:not(.cinematic) .flight-panel {
+          height: auto;
+          grid-template-rows: minmax(260px, 63vh) auto auto;
         }
         .heading strong {
           font-size: 17px;
@@ -455,6 +404,12 @@
         }
         .bottom-right {
           display: none;
+        }
+      }
+      @media (max-width: 900px) and (min-height: 560px) {
+        body:not(.cinematic) .flight-panel {
+          height: min(calc(100svh - 90px), calc(63vh + 160px));
+          grid-template-rows: minmax(260px, 1fr) auto auto;
         }
       }
       @media (max-width: 520px) {
@@ -586,13 +541,13 @@
       <div id="source">● Virtual demo</div>
     </header>
     <main>
-      <section>
+      <section class="flight-panel">
         <div id="stage">
           <canvas
             id="city"
             class="webgl"
             aria-label="3D drone simulation"
-            aria-describedby="cameraHelp"
+            aria-description="Drag to orbit, right-drag to pan, scroll to zoom. Double-click or press F to recenter."
           ></canvas>
           <div id="loading">
             <h2>Preparing the city…</h2>
@@ -606,27 +561,6 @@
           <div class="overlay right-top">
             <div id="fps">— FPS</div>
             <div id="modeLabel">CINEMATIC TOUR</div>
-            <button
-              id="recenter"
-              type="button"
-              title="Return to chase view without resetting the flight (F)"
-              aria-keyshortcuts="F"
-            >
-              <svg
-                aria-hidden="true"
-                width="15"
-                height="15"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              >
-                <circle cx="10" cy="10" r="6" />
-                <circle cx="10" cy="10" r="1.2" />
-                <path d="M10 0v6m0 8v6M0 10h6m8 0h6" />
-              </svg>
-              Recenter <span class="shortcut">· F</span>
-            </button>
           </div>
           <div id="notice" role="status"></div>
           <div class="overlay below">
@@ -641,14 +575,6 @@
             <div class="graphic">SIMULATION • NO PHYSICAL ACTUATION</div>
             <div>WASD move · Q/E altitude · V camera</div>
           </div>
-        </div>
-        <div id="cameraHelp">
-          <span class="mouseHint"><b>Drag</b> to orbit</span>
-          <span class="mouseHint"><b>Right-drag</b> to pan</span>
-          <span class="mouseHint"><b>Scroll</b> to zoom</span>
-          <span class="mouseHint"><b>Double-click</b> to recenter</span>
-          <span class="touchHint"><b>Drag</b> to orbit</span>
-          <span class="touchHint"><b>Two fingers</b> to pan or pinch to zoom</span>
         </div>
         <div class="toolbar">
           <button id="tour" class="active">Cinematic tour</button

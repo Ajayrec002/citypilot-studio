@@ -75,6 +75,23 @@ def check_camera(page, state):
     assert not page.evaluate("document.getElementById('city').classList.contains('moving')")
 
 
+def check_toolbar(page):
+    """The original buttons must fit below the canvas without scrolling."""
+    expected = ["tour", "manual", "mission", "camera", "pause", "reset", "cinematic", "fullscreen"]
+    for width, height in [(1366, 768), (1024, 600), (390, 740), (320, 568), (800, 600)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("""() => {
+            const stage = document.querySelector('#stage');
+            const bar = document.querySelector('.toolbar');
+            if (stage.nextElementSibling !== bar) return [];
+            return [...bar.querySelectorAll('button')].filter(button => {
+                const r = button.getBoundingClientRect();
+                return r.top >= stage.getBoundingClientRect().bottom && r.bottom <= innerHeight &&
+                    document.elementFromPoint(r.x + r.width/2, r.y + r.height/2) === button;
+            }).map(button => button.id);
+        }""") == expected, (width, height)
+
+
 def run():
     errors = []
     with sync_playwright() as pw:
@@ -90,22 +107,23 @@ def run():
         page.wait_for_function("!!window.CityPilot && document.querySelector('.loadinghide')")
         state = lambda: page.evaluate("CityPilot.getState()")
         assert state()["mode"] == "tour" and state()["buildings"] > 0
+        check_toolbar(page)
         check_camera(page, state)
-        page.keyboard.press("v")
+        page.locator("#camera").click()
         assert page.inner_text("#viewName") == "CITY ORBIT"
         page.keyboard.press("v")
         assert page.inner_text("#viewName") == "TOP VIEW"
-        page.keyboard.press("p")
+        page.locator("#pause").click()
         assert state()["paused"]
-        page.evaluate("document.querySelector('#manual').click()")
+        page.locator("#manual").click()
         assert state()["mode"] == "manual"
         altitude = state()["position"][1]
         page.keyboard.down("e")
         page.wait_for_function("y => CityPilot.getState().position[1] > y", arg=altitude)
         page.keyboard.up("e")
-        page.evaluate("document.querySelector('#mission').click()")
+        page.locator("#mission").click()
         page.wait_for_function("CityPilot.getState().visited === 1")
-        page.locator("#recenter").click()
+        page.locator("#city").dblclick()
         assert state()["camera"]["view"] == "CHASE VIEW"
         assert state()["visited"] == 1 and state()["mode"] == "manual"
         page.evaluate("document.querySelector('#connect').click()")
@@ -154,7 +172,7 @@ def run():
         assert page.locator("#loading").count() == 0
         assert not errors, errors
         browser.close()
-        print("PASS: scene, orbit, pan, zoom, follow, recenter, presets, pause, controls, checkpoint, USB mock, calibration, timeout, CSV, WebGL fallback")
+        print("PASS: toolbar layout, scene, orbit, pan, zoom, follow, recenter, presets, pause, controls, checkpoint, USB mock, calibration, timeout, CSV, WebGL fallback")
 
 
 if __name__ == "__main__":

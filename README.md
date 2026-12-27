@@ -32,7 +32,7 @@ Drag directly on the city to look around. The camera works while paused and duri
 | Left-drag or drag one finger | Orbit horizontally and tilt up or down |
 | Mouse wheel or pinch | Zoom in or out |
 | Right-drag, Shift + left-drag or two-finger drag | Pan across the city and stay at that location |
-| Double-click, **F** or **Recenter** | Return to chase view without changing the flight or clearing progress |
+| Double-click the city or press **F** | Return to chase view without changing the flight or clearing progress |
 | **V** or **Camera** | Switch between the three original camera presets |
 
 **Custom · Follow** keeps your chosen angle and distance as the drone moves. **Custom · City** holds the view over a location after you pan or adjust the city orbit. If you lose sight of the drone, press **F**.

@@ -1137,7 +1137,6 @@ $("manual").onclick = manual;
 $("mission").onclick = missionStart;
 $("reset").onclick = reset;
 $("camera").onclick = views.next;
-$("recenter").onclick = views.recenter;
 $("city").addEventListener("dblclick", views.recenter);
 $("pause").onclick = () => {
   paused = !paused;
@@ -1149,7 +1148,7 @@ $("clearTrail").onclick = () => {
 };
 function cinematic() {
   const active = document.body.classList.toggle("cinematic");
-  $("cinematic").textContent = active ? "Exit cinematic" : "Cinematic view";
+  $("cinematic").textContent = active ? "Exit cinematic" : "Cinematic view · C";
   $("cinematic").setAttribute("aria-pressed", String(active));
   resize();
 }
