@@ -1,0 +1,10 @@
+node_modules/
+.pio/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+CityPilot-simulated-flight*.csv
