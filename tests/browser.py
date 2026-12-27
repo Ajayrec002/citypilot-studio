@@ -79,9 +79,20 @@ def run():
         lines = event.value.path().read_text().splitlines()
         assert lines[0] == "time_s,input,x_m,y_m,z_m,roll_deg,pitch_deg"
         assert len(lines) > 1
+        # A browser without WebGL should offer an alternative instead of hanging.
+        page.add_init_script("""
+            const get = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                return type === 'webgl2' ? null : get.call(this, type, ...args);
+            };
+        """)
+        page.goto(APP.as_uri())
+        assert page.locator("main.preview").is_visible()
+        assert page.get_by_text("Watch the 36-second demo", exact=False).is_visible()
+        assert page.locator("#loading").count() == 0
         assert not errors, errors
         browser.close()
-        print("PASS: scene, camera, pause, controls, checkpoint, USB mock, calibration, timeout, CSV")
+        print("PASS: scene, camera, pause, controls, checkpoint, USB mock, calibration, timeout, CSV, WebGL fallback")
 
 
 if __name__ == "__main__":

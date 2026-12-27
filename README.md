@@ -2,13 +2,13 @@
 
 **Tilt a sensor in your hand to steer a virtual quadcopter through a 3D city.** CityPilot connects an ESP32 and MPU-6050 to a browser over USB. You can also explore the whole city with a keyboard or touch controls.
 
-[**Watch the 36-second hardware demo**](https://www.linkedin.com/feed/update/urn:li:activity:7542867831558852608/) · [**Download the complete project**](https://github.com/Ajayrec002/citypilot-studio/archive/refs/heads/main.zip) · [**Build the controller**](docs/hardware.md)
+[**Launch the simulator**](https://ajayrec002.github.io/citypilot-studio/) · [**Watch the 36-second demo**](https://www.linkedin.com/feed/update/urn:li:activity:7542867831558852608/) · [**Download the complete project**](https://github.com/Ajayrec002/citypilot-studio/archive/refs/heads/main.zip) · [**Build the controller**](docs/hardware.md)
 
-[![Orange quadcopter in chase view above the tree-lined streets of Harbourview](docs/images/harbourview.jpg)](https://www.linkedin.com/feed/update/urn:li:activity:7542867831558852608/)
+[![Orange quadcopter in chase view above the tree-lined streets of Harbourview](docs/images/harbourview.jpg)](https://ajayrec002.github.io/citypilot-studio/)
 
 ## Fly your first route
 
-1. Download and extract the ZIP. Open **CityPilot-Studio.html** in a WebGL 2 browser. The bundled file works offline without Node.js or a board.
+1. [Launch CityPilot](https://ajayrec002.github.io/citypilot-studio/) in a WebGL 2 browser. For offline use, extract the ZIP and open **CityPilot-Studio.html**. The bundled file works offline without Node.js or a board.
 2. Select **Inspection exercise**. Park plaza is at the starting position. Press **V** twice for a top-down view, then follow the amber rings to Canal promenade and Green square.
 3. Keep your altitude near 12 m at each checkpoint. If a building blocks the route, climb above it and descend near the next ring. Select **Export CSV** to inspect your simulated path.
 

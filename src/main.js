@@ -227,9 +227,12 @@ function facade(style) {
 }
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(59, 1, 0.3, 1100),
-  renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.domElement.className = "webgl";
-stage.prepend(renderer.domElement);
+  renderer = new T.WebGLRenderer({
+    canvas: $("city"),
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;

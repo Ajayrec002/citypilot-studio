@@ -459,6 +459,43 @@
       body.cinematic #notice {
         top: 14px;
       }
+      main.preview {
+        display: grid;
+        min-height: calc(100svh - 80px);
+        place-content: center;
+        padding: 28px 5vw;
+        grid-template-columns: minmax(0, 640px) minmax(270px, 430px);
+        align-items: center;
+        gap: 4vw;
+      }
+      .preview img {
+        width: 100%;
+        border-radius: 14px;
+        display: block;
+      }
+      .preview h2 {
+        font-size: clamp(26px, 3.5vw, 46px);
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+        margin: 12px 0;
+      }
+      .preview p {
+        color: #becfde;
+        font-size: 16px;
+      }
+      .preview .primary {
+        display: inline-block;
+        text-decoration: none;
+        padding: 12px 16px;
+        margin: 6px 0 14px;
+        border-radius: 7px;
+      }
+      @media (max-width: 760px) {
+        main.preview {
+          grid-template-columns: minmax(0, 530px);
+          min-height: auto;
+        }
+      }
     </style>
   </head>
   <body>
@@ -472,6 +509,7 @@
     <main>
       <section>
         <div id="stage">
+          <canvas id="city" class="webgl" aria-label="3D drone simulation"></canvas>
           <div id="loading">
             <h2>Preparing the city…</h2>
             <p>Generating buildings, roads and lighting.</p>
@@ -615,8 +653,47 @@
         </div>
       </aside>
     </main>
+    <template id="preview">
+      <img
+        src="docs/images/harbourview.jpg"
+        onerror="this.hidden=true; this.style.display='none'"
+        alt="CityPilot's orange quadcopter flying over the Harbourview park"
+      />
+      <section>
+        <div class="eyebrow">Harbourview · Skyline Edition</div>
+        <h2>Fly through the city with a tilt of your hand</h2>
+        <p>See how an ESP32 and MPU-6050 steer a virtual quadcopter in real time.</p>
+        <a
+          class="primary"
+          href="https://www.linkedin.com/feed/update/urn:li:activity:7542867831558852608/"
+          >Watch the 36-second demo ↗</a
+        >
+        <p>
+          This browser couldn’t start WebGL 2. To fly interactively, try Chrome or Edge with
+          graphics acceleration enabled.
+        </p>
+        <a href="https://github.com/Ajayrec002/citypilot-studio"
+          >Get the project and wiring guide ↗</a
+        >
+      </section>
+    </template>
     <script>
-      /*__BUNDLE__*/
+      // Reuse the context in Three.js. Show a useful preview if 3D rendering is unavailable.
+      const canvas = document.getElementById("city");
+      if (
+        canvas.getContext("webgl2", {
+          antialias: true,
+          alpha: false,
+          powerPreference: "high-performance",
+        })
+      ) {
+        /*__BUNDLE__*/
+      } else {
+        const main = document.querySelector("main");
+        main.className = "preview";
+        main.replaceChildren(document.getElementById("preview").content.cloneNode(true));
+        document.getElementById("source").textContent = "Preview";
+      }
     </script>
   </body>
 </html>
