@@ -1,0 +1,31 @@
+{
+  "name": "citypilot-studio",
+  "version": "1.0.0",
+  "description": "An offline Three.js drone simulator with an optional ESP32 and MPU-6050 tilt controller.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/telemetry.test.js"
+  },
+  "keywords": [
+    "esp32",
+    "mpu6050",
+    "web-serial",
+    "threejs",
+    "drone-simulator"
+  ],
+  "author": "Ajay M",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.180.0"
+  },
+  "private": true,
+  "contributors": [
+    "Sivanesh G"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ajayrec002/citypilot-studio.git"
+  }
+}

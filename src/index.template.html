@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CityPilot Studio · ESP32 drone simulator</title>
+    <meta
+      name="description"
+      content="Fly an orange quadcopter over a 3D harbour city using a keyboard, touch controls or an ESP32 with an MPU-6050."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09131d;
+        --panel: #101e2b;
+        --line: #263b49;
+        --text: #e8f3f5;
+        --muted: #91a9b7;
+        --accent: #6deacb;
+        --amber: #ffca83;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.5 Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select {
+        border: 1px solid var(--line);
+        background: #182a39;
+        color: var(--text);
+        border-radius: 7px;
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: var(--accent);
+      }
+      button.active,
+      .primary {
+        background: var(--accent);
+        color: #06251e;
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 19px;
+        border-bottom: 1px solid var(--line);
+        gap: 12px;
+      }
+      h1 {
+        font-size: 20px;
+        letter-spacing: -0.5px;
+        margin: 0;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .eyebrow {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #a9bcc7;
+      }
+      #source {
+        padding: 7px 10px;
+        color: var(--accent);
+        border: 1px solid #31584d;
+        border-radius: 6px;
+        background: #112e2c;
+        white-space: nowrap;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        min-height: calc(100vh - 75px);
+      }
+      #stage {
+        position: relative;
+        min-height: 550px;
+        height: calc(100vh - 150px);
+        overflow: hidden;
+        background: #253944;
+      }
+      #stage canvas.webgl {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .overlay {
+        position: absolute;
+        pointer-events: none;
+        text-shadow: 0 2px 4px #0008;
+      }
+      .heading {
+        top: 17px;
+        left: 19px;
+      }
+      .heading strong {
+        font-size: 23px;
+        display: block;
+        font-weight: 600;
+      }
+      .right-top {
+        top: 20px;
+        right: 20px;
+        text-align: right;
+      }
+      .below {
+        bottom: 18px;
+        left: 20px;
+        display: flex;
+        gap: 14px;
+        align-items: end;
+      }
+      #map {
+        width: 154px;
+        height: 154px;
+        border-radius: 8px;
+        border: 1px solid #a4bdc05c;
+        background: #071821d9;
+        backdrop-filter: blur(6px);
+      }
+      .hud-value {
+        font-size: 23px;
+        font-variant-numeric: tabular-nums;
+      }
+      .hud {
+        display: flex;
+        gap: 14px;
+      }
+      .hud small {
+        display: block;
+        color: #d2e1e8;
+        letter-spacing: 1px;
+        font-size: 10px;
+      }
+      .bottom-right {
+        right: 14px;
+        bottom: 18px;
+        text-align: right;
+      }
+      #notice {
+        position: absolute;
+        left: 50%;
+        top: 62px;
+        max-width: 90%;
+        transform: translateX(-50%);
+        padding: 8px 12px;
+        background: #10202ee6;
+        border: 1px solid #769d9b;
+        border-radius: 6px;
+        z-index: 3;
+        text-align: center;
+        display: none;
+      }
+      .toolbar {
+        display: flex;
+        gap: 7px;
+        padding: 10px;
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+        background: #0f1c29;
+      }
+      .sidebar {
+        padding: 15px 14px;
+        border-left: 1px solid var(--line);
+        overflow: auto;
+        max-height: calc(100vh - 75px);
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 13px;
+        margin-bottom: 12px;
+      }
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+      }
+      .card p {
+        margin: 5px 0 11px;
+        color: var(--muted);
+      }
+      .numgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .metric {
+        background: #0a1722;
+        border-radius: 6px;
+        padding: 9px;
+      }
+      .metric label {
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+      }
+      .metric b {
+        font-size: 19px;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .row {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .row label {
+        font-size: 12px;
+        display: block;
+      }
+      .list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .list li {
+        border-top: 1px solid var(--line);
+        padding: 8px 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .list em {
+        font-style: normal;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .done {
+        color: var(--accent) !important;
+      }
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        font-size: 11px;
+        padding: 3px 8px;
+        color: #a7bcca;
+      }
+      .touch {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+        justify-content: space-between;
+      }
+      .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 40px);
+        gap: 4px;
+      }
+      .dpad button,
+      .altpad button {
+        padding: 0;
+        height: 38px;
+        touch-action: none;
+        user-select: none;
+      }
+      .altpad {
+        display: grid;
+        gap: 4px;
+        grid-template-columns: 44px 44px;
+      }
+      .footer {
+        color: var(--muted);
+        font-size: 11px;
+        padding: 0 10px 10px;
+      }
+      .help {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .check {
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .range {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      #loading {
+        position: absolute;
+        inset: 0;
+        background: #132434;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        z-index: 6;
+      }
+      .loadinghide {
+        display: none !important;
+      }
+      .graphic {
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: #dbe8eb;
+      }
+      a {
+        color: var(--accent);
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--accent);
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .toggle input {
+        accent-color: var(--accent);
+      }
+      @media (max-width: 900px) {
+        main {
+          display: block;
+        }
+        .sidebar {
+          max-height: none;
+          border-left: 0;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .card {
+          margin: 0;
+        }
+        #stage {
+          height: 63vh;
+          min-height: 340px;
+        }
+        .heading strong {
+          font-size: 17px;
+        }
+        .below {
+          gap: 6px;
+        }
+        .hud {
+          gap: 7px;
+        }
+        #map {
+          width: 112px;
+          height: 112px;
+        }
+        .hud-value {
+          font-size: 16px;
+        }
+        .right-top {
+          font-size: 11px;
+        }
+        .bottom-right {
+          display: none;
+        }
+      }
+      @media (max-width: 520px) {
+        header {
+          padding: 9px;
+        }
+        h1 {
+          font-size: 17px;
+        }
+        #source {
+          font-size: 10px;
+        }
+        .sidebar {
+          display: block;
+          padding: 11px;
+        }
+        .card {
+          margin-bottom: 10px;
+        }
+        .heading {
+          top: 10px;
+          left: 10px;
+        }
+        .right-top {
+          top: 10px;
+          right: 10px;
+        }
+        .below {
+          left: 10px;
+          bottom: 10px;
+        }
+        .toolbar button {
+          padding: 8px;
+          font-size: 12px;
+        }
+        .hud {
+          flex-direction: column;
+          gap: 1px;
+        }
+        .hud small {
+          font-size: 9px;
+        }
+      }
+      body.cinematic header,
+      body.cinematic aside,
+      body.cinematic .footer,
+      body.cinematic .heading,
+      body.cinematic .right-top,
+      body.cinematic .below,
+      body.cinematic .bottom-right {
+        display: none;
+      }
+      body.cinematic main {
+        display: block;
+        min-height: 100vh;
+      }
+      body.cinematic #stage {
+        height: 100vh;
+        min-height: 100vh;
+      }
+      body.cinematic .toolbar {
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 5;
+        background: #101e2ba6;
+        backdrop-filter: blur(8px);
+        border: 1px solid #809da955;
+        border-radius: 9px;
+      }
+      body.cinematic .toolbar button:not(#cinematic) {
+        display: none;
+      }
+      body.cinematic #cinematic {
+        opacity: 0.62;
+      }
+      body.cinematic #cinematic:hover,
+      body.cinematic #cinematic:focus-visible {
+        opacity: 1;
+      }
+      body.cinematic #notice {
+        top: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="eyebrow">Ajay M &amp; Sivanesh G · Robotics &amp; Automation</div>
+        <h1><span>CityPilot</span> Studio / 03</h1>
+      </div>
+      <div id="source">● Virtual demo</div>
+    </header>
+    <main>
+      <section>
+        <div id="stage">
+          <div id="loading">
+            <h2>Preparing the city…</h2>
+            <p>Generating buildings, roads and lighting.</p>
+          </div>
+          <div class="overlay heading">
+            <span class="eyebrow" style="color: #d0e2e7">DISTRICT 07 · FICTIONAL CITY</span
+            ><strong>Harbourview · Skyline Edition</strong
+            ><span id="viewName" class="graphic">CHASE VIEW</span>
+          </div>
+          <div class="overlay right-top">
+            <div id="fps">— FPS</div>
+            <div id="modeLabel">CINEMATIC TOUR</div>
+          </div>
+          <div id="notice" role="status"></div>
+          <div class="overlay below">
+            <canvas id="map" width="200" height="200"></canvas>
+            <div class="hud">
+              <div><small>ALTITUDE</small><span class="hud-value" id="alt">—</span> m</div>
+              <div><small>SPEED</small><span class="hud-value" id="speed">—</span> m/s</div>
+              <div><small>DISTANCE</small><span class="hud-value" id="distance">0</span> m</div>
+            </div>
+          </div>
+          <div class="overlay bottom-right">
+            <div class="graphic">SIMULATION • NO PHYSICAL ACTUATION</div>
+            <div>WASD move · Q/E altitude · V camera</div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="tour" class="active">Cinematic tour</button
+          ><button id="manual">Free flight</button><button id="mission">Inspection exercise</button
+          ><button id="camera">Camera · V</button><button id="pause">Pause</button
+          ><button id="reset">Reset</button
+          ><button id="cinematic" aria-pressed="false">Cinematic view · C</button
+          ><button id="fullscreen">Full screen</button>
+        </div>
+        <div class="footer">
+          Fictional civil infrastructure visualization · IMU input controls only a virtual model ·
+          No real flight or mapping claims.
+        </div>
+      </section>
+      <aside class="sidebar">
+        <div class="card">
+          <h2>Live input &amp; orientation</h2>
+          <div class="numgrid">
+            <div class="metric"><label>Roll</label><b id="roll">0°</b></div>
+            <div class="metric"><label>Pitch</label><b id="pitch">0°</b></div>
+            <div class="metric"><label>Serial samples</label><b id="samples">0</b></div>
+            <div class="metric"><label>Input age</label><b id="age">—</b></div>
+          </div>
+          <p id="serialStatus">No device connected. Tour uses synthetic motion.</p>
+          <div class="row">
+            <button id="connect" class="primary">Connect ESP32</button
+            ><button id="disconnect" disabled>Disconnect</button>
+          </div>
+          <div class="row" style="margin-top: 7px">
+            <button id="calibrate">Zero tilt</button><button id="imuMode" disabled>Use IMU</button>
+          </div>
+          <details style="margin-top: 9px">
+            <summary>Sensor options &amp; setup</summary>
+            <p>
+              Windows Chrome / Edge: USB ESP32, close Serial Monitor, select port, 115200 baud.
+              Expected data: <code>T,milliseconds,roll,pitch</code> in degrees. Hold sensor flat and
+              press Zero tilt.
+            </p>
+            <label class="toggle"><input id="swap" type="checkbox" />Swap axes</label
+            ><label class="toggle"><input id="invertR" type="checkbox" />Invert roll</label
+            ><label class="toggle"><input id="invertP" type="checkbox" />Invert pitch</label>
+          </details>
+        </div>
+        <div class="card">
+          <h2>Urban inspection exercise <span class="pill" id="progress">0/3</span></h2>
+          <p>
+            Manually visit three virtual park / canal locations. This is a visual, simulated skills
+            exercise, not a survey or real navigation system.
+          </p>
+          <ul class="list" id="checkpoints"></ul>
+          <div class="row" style="margin-top: 10px">
+            <button id="export">Export CSV</button><button id="clearTrail">Clear trail</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Rendering studio</h2>
+          <div class="row">
+            <select id="lighting" aria-label="Lighting">
+              <option value="gold">Golden hour</option>
+              <option value="day">Daylight</option>
+              <option value="blue">Blue hour</option></select
+            ><select id="quality" aria-label="Render quality">
+              <option value="high">Ultra</option>
+              <option value="med">Balanced</option>
+              <option value="low">Eco</option>
+            </select>
+          </div>
+          <label class="toggle" style="margin-top: 8px"
+            ><input id="trailToggle" checked type="checkbox" />Show path trace</label
+          ><label class="toggle"
+            ><input id="bloomToggle" checked type="checkbox" />Bloom + colour grade</label
+          >
+          <div class="check" id="sceneStats">Building city…</div>
+          <p class="help">
+            Eight distinct architectural styles, detailed street furniture, contrasting orange
+            quadcopter, procedural PBR textures, canal reflections and cinematic atmospheric
+            lighting.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Touch / keyboard input</h2>
+          <div class="touch">
+            <div class="dpad">
+              <span></span><button data-key="w" aria-label="Forward">↑</button><span></span
+              ><button data-key="a" aria-label="Left">←</button
+              ><button data-key=" " aria-label="Brake">■</button
+              ><button data-key="d" aria-label="Right">→</button><span></span
+              ><button data-key="s" aria-label="Back">↓</button>
+            </div>
+            <div class="altpad">
+              <button data-key="e" aria-label="Rise">+</button
+              ><button data-key="q" aria-label="Descend">−</button>
+            </div>
+          </div>
+          <p class="help">
+            Hold a direction. Free flight enables keyboard/touch; altitude uses Q/E. Space stops
+            motion. Virtual movement only.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Project references</h2>
+          <p class="help">
+            Original fictional district, procedural assets, and simulation UI. Built using
+            <a href="https://threejs.org/docs/" target="_blank" rel="noopener">Three.js</a> and
+            <a
+              href="https://developer.chrome.com/docs/capabilities/serial/"
+              target="_blank"
+              rel="noopener"
+              >Web Serial API</a
+            >.
+            <a href="https://github.com/Ajayrec002/citypilot-studio" target="_blank" rel="noopener"
+              >Source &amp; wiring guide</a
+            >.
+          </p>
+        </div>
+      </aside>
+    </main>
+    <script>
+      /*__BUNDLE__*/
+    </script>
+  </body>
+</html>

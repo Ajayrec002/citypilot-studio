@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+CityPilot-Studio.html linguist-generated=true
+CityPilot-Studio.html -whitespace
